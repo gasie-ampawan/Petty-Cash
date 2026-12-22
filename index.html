@@ -379,6 +379,7 @@
                                         <th class="px-4 py-2.5 text-right whitespace-nowrap text-emerald-700">คืน-เข้า</th>
                                         <th class="px-4 py-2.5">รายการที่เบิก</th>
                                         <th class="px-4 py-2.5 text-center">ผู้เบิก</th>
+                                        <th class="px-3 py-2.5 text-center whitespace-nowrap">จัดการ</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tx-table-body" class="divide-y divide-slate-200"></tbody>
@@ -808,6 +809,52 @@
                 <div class="flex justify-end space-x-2 pt-2">
                     <button onclick="closeModal('extraItemModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">ยกเลิก</button>
                     <button onclick="saveExtraItem()" class="px-4 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow">บันทึกรายการ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: แก้ไขประวัติบันทึกรับ-จ่าย ==================== -->
+    <div id="editTxModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="bg-purple-800 text-white px-5 py-4 flex justify-between items-center">
+                <h3 class="font-bold text-lg flex items-center space-x-2">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>แก้ไขรายการรับ-จ่าย</span>
+                </h3>
+                <button onclick="closeModal('editTxModal')" class="text-purple-200 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <input type="hidden" id="edit-tx-id">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">ประเภทวงเงิน</label>
+                    <select id="edit-tx-category" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white">
+                        <option value="เงินสดย่อย">เงินสดย่อย</option>
+                        <option value="เงินสำรองจ่าย">เงินสำรองจ่าย</option>
+                        <option value="เงินฉุกเฉิน">เงินฉุกเฉิน</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-semibold text-rose-700 mb-1">เบิก-ออก</label>
+                        <input type="number" step="0.01" id="edit-tx-out" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500 text-right font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-emerald-700 mb-1">คืน-เข้า</label>
+                        <input type="number" step="0.01" id="edit-tx-in" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-right font-semibold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">รายละเอียด <span class="text-rose-500">*</span></label>
+                    <input type="text" id="edit-tx-desc" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">ผู้เบิก</label>
+                    <select id="edit-tx-person" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"></select>
+                </div>
+                <div class="flex justify-end space-x-2 pt-2">
+                    <button onclick="closeModal('editTxModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">ยกเลิก</button>
+                    <button onclick="saveEditedTransaction()" class="px-4 py-2 text-sm font-bold text-white bg-purple-700 hover:bg-purple-800 rounded-lg shadow">บันทึกการแก้ไข</button>
                 </div>
             </div>
         </div>
@@ -1295,7 +1342,7 @@ function sendDailyTelegramReport() {
             const filter = document.getElementById('filter-tx-category')?.value || 'ALL';
             const list = (appState.transactions || []).filter(tx => filter === 'ALL' || tx.category === filter);
             if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">ยังไม่มีรายการบันทึก</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">ยังไม่มีรายการบันทึก</td></tr>`;
                 return;
             }
             tbody.innerHTML = [...list].reverse().map(tx => `
@@ -1306,8 +1353,100 @@ function sendDailyTelegramReport() {
                     <td class="px-4 py-2.5 text-right font-semibold text-emerald-600">${tx.in > 0 ? formatMoney(tx.in) : '-'}</td>
                     <td class="px-4 py-2.5">${tx.desc}</td>
                     <td class="px-4 py-2.5 text-center text-xs text-slate-600">${tx.person || '-'}</td>
+                    <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center space-x-2">
+                            <button onclick="openEditTxModal(${tx.id})" class="text-blue-600 hover:text-blue-800" title="แก้ไขรายการ">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="deleteTransaction(${tx.id})" class="text-rose-500 hover:text-rose-700" title="ลบรายการ">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
                 </tr>
             `).join('');
+        }
+
+        function openEditTxModal(id) {
+            const tx = (appState.transactions || []).find(t => t.id === id);
+            if (!tx) return;
+            document.getElementById('edit-tx-id').value = tx.id;
+            document.getElementById('edit-tx-category').value = tx.category;
+            document.getElementById('edit-tx-out').value = tx.out || 0;
+            document.getElementById('edit-tx-in').value = tx.in || 0;
+            document.getElementById('edit-tx-desc').value = tx.desc || '';
+            const personSelect = document.getElementById('edit-tx-person');
+            if (personSelect) {
+                const people = appState.people || [];
+                personSelect.innerHTML = `<option value="">-- ไม่ระบุ --</option>` +
+                    people.map(p => `<option value="${p}" ${p === tx.person ? 'selected' : ''}>${p}</option>`).join('');
+            }
+            openModal('editTxModal');
+        }
+
+        function saveEditedTransaction() {
+            const id = Number(document.getElementById('edit-tx-id').value);
+            const idx = (appState.transactions || []).findIndex(t => t.id === id);
+            if (idx === -1) return;
+
+            const oldTx = appState.transactions[idx];
+            const newCategory = document.getElementById('edit-tx-category').value;
+            const newOut = parseFloat(document.getElementById('edit-tx-out').value) || 0;
+            const newIn = parseFloat(document.getElementById('edit-tx-in').value) || 0;
+            const newDesc = document.getElementById('edit-tx-desc').value.trim();
+            const newPerson = document.getElementById('edit-tx-person').value;
+
+            if (!newDesc) {
+                showToast('กรุณาระบุรายละเอียดรายการ');
+                return;
+            }
+            if (newOut === 0 && newIn === 0) {
+                showToast('กรุณาระบุจำนวนเงินเบิก-ออก หรือ คืน-เข้า');
+                return;
+            }
+
+            // คืนยอดเดิมออกจากวงเงินเก่า
+            if (appState.funds[oldTx.category]) {
+                appState.funds[oldTx.category].initialOut -= Number(oldTx.out || 0);
+                appState.funds[oldTx.category].initialIn -= Number(oldTx.in || 0);
+            }
+            // เพิ่มยอดใหม่เข้าวงเงินใหม่
+            if (appState.funds[newCategory]) {
+                appState.funds[newCategory].initialOut += newOut;
+                appState.funds[newCategory].initialIn += newIn;
+            }
+
+            appState.transactions[idx] = {
+                ...oldTx,
+                category: newCategory,
+                out: newOut,
+                in: newIn,
+                desc: newDesc,
+                person: newPerson
+            };
+
+            closeModal('editTxModal');
+            saveState();
+            showToast('แก้ไขรายการและปรับยอดวงเงินเรียบร้อยแล้ว');
+        }
+
+        function deleteTransaction(id) {
+            const idx = (appState.transactions || []).findIndex(t => t.id === id);
+            if (idx === -1) return;
+            const tx = appState.transactions[idx];
+            if (!confirm(`ต้องการลบรายการ "${tx.desc}" หรือไม่? (ยอดเงินในบัญชีจะถูกปรับปรุงคืนให้อัตโนมัติ)`)) {
+                return;
+            }
+
+            // ปรับยอดคืนออกจากวงเงิน
+            if (appState.funds[tx.category]) {
+                appState.funds[tx.category].initialOut -= Number(tx.out || 0);
+                appState.funds[tx.category].initialIn -= Number(tx.in || 0);
+            }
+
+            appState.transactions.splice(idx, 1);
+            saveState();
+            showToast(`ลบรายการ "${tx.desc}" เรียบร้อยแล้ว`);
         }
 
         function renderPendingBills() {
