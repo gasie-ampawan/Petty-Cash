@@ -882,11 +882,11 @@
             ]
         };
 
-        let appState = JSON.parse(localStorage.getItem('pettyCashApp_v2')) || JSON.parse(JSON.stringify(INITIAL_STATE));
+        // ไม่ใช้ localStorage เพื่อป้องกันข้อมูลปนกันเมื่อหลาย User ใช้เครื่องเดียวกัน
+        let appState = JSON.parse(JSON.stringify(INITIAL_STATE));
         let activeReimburseCategory = 'เงินสดย่อย';
 
         function saveState(newTransaction = null) {
-            localStorage.setItem('pettyCashApp_v2', JSON.stringify(appState));
             renderAll();
             syncToGoogleSheet(newTransaction);
         }
@@ -916,7 +916,6 @@
                 const data = await res.json();
                 if (data.ok && data.state) {
                     appState = data.state;
-                    localStorage.setItem('pettyCashApp_v2', JSON.stringify(appState));
                     renderAll();
                     showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheet สำเร็จ');
                 }
@@ -1561,13 +1560,52 @@
 
         function saveGsheetUrl() {
             appState.gsheetUrl = document.getElementById('gsheet-url-input').value.trim();
-            localStorage.setItem('pettyCashApp_v2', JSON.stringify(appState));
             closeModal('settingsModal');
             showToast('บันทึกการตั้งค่า Google Sheet เรียบร้อยแล้ว');
             if (appState.gsheetUrl) {
                 // ส่งข้อมูลปัจจุบันขึ้นไปบันทึกทันทีหากในชีตยังว่าง หรือดึงข้อมูลล่าสุดมา
                 syncToGoogleSheet(null).then(() => loadFromGoogleSheet());
             }
+        }
+
+        function saveProjectName() {
+            const input = document.getElementById('setting-project-name');
+            appState.projectName = input ? input.value.trim() : '';
+            saveState();
+            showToast(appState.projectName ? `บันทึกชื่อโครงการ "${appState.projectName}" เรียบร้อยแล้ว` : 'ล้างชื่อโครงการเรียบร้อยแล้ว');
+        }
+
+        function saveFundSettings() {
+            ['เงินสดย่อย', 'เงินสำรองจ่าย', 'เงินฉุกเฉิน'].forEach(cat => {
+                const enableEl = document.getElementById(`fund-enable-${cat}`);
+                const limitEl = document.getElementById(`fund-limit-${cat}`);
+                if (enableEl) appState.funds[cat].enabled = enableEl.checked;
+                if (limitEl) appState.funds[cat].limit = parseFloat(limitEl.value) || 0;
+                if (cat === 'เงินฉุกเฉิน') {
+                    const noteEl = document.getElementById(`fund-note-${cat}`);
+                    if (noteEl) appState.funds[cat].note = noteEl.value.trim();
+                }
+            });
+            saveState();
+            showToast('บันทึกการตั้งค่าวงเงินเรียบร้อยแล้ว');
+        }
+
+        function addPerson() {
+            const input = document.getElementById('new-person-name');
+            const name = input ? input.value.trim() : '';
+            if (!name) {
+                showToast('กรุณากรอกชื่อผู้เบิก');
+                return;
+            }
+            if (!Array.isArray(appState.people)) appState.people = [];
+            if (!appState.people.includes(name)) {
+                appState.people.push(name);
+                saveState();
+                showToast(`เพิ่มชื่อผู้เบิก "${name}" เรียบร้อยแล้ว`);
+            } else {
+                showToast(`มีชื่อ "${name}" อยู่ในระบบแล้ว`);
+            }
+            input.value = '';
         }
 
         function removePerson(idx) {
@@ -1717,9 +1755,10 @@
         function cloneProgram() {
             // คัดลอกโครงสร้าง HTML ปัจจุบันทั้งหมด
             const cloneDoc = document.documentElement.cloneNode(true);
-            // ทำเครื่องหมายว่าเป็นไฟล์สำเนา และให้เคลียร์ข้อมูลทั้งหมดเป็น 0 เมื่อเปิดใช้งาน
+            // ทำเครื่องหมายว่าเป็นไฟล์สำเนา พร้อมรหัสสุ่มที่ไม่ซ้ำกันเพื่อให้เคลียร์ข้อมูลเป็น 0 ทุกครั้งที่ดาวน์โหลดสำเนาใหม่
             cloneDoc.setAttribute('data-is-clone', 'true');
             cloneDoc.setAttribute('data-clean-state', 'true');
+            cloneDoc.setAttribute('data-clone-id', 'clone_' + Date.now());
             // ลบเมนู "ทำสำเนาโปรแกรม" ออกจากไฟล์ที่ถูกสำเนา (ทั้งในหน้าตั้งค่าและปุ่มอื่นๆ ถ้ามี)
             const cloneCard = cloneDoc.querySelector('#setting-clone-card');
             if (cloneCard) cloneCard.remove();
@@ -1823,8 +1862,8 @@
                 const cloneBtn = document.getElementById('btn-clone-app');
                 if (cloneBtn) cloneBtn.remove();
             }
-            // หากเป็นไฟล์สำเนาที่เพิ่งเปิดครั้งแรก ให้เคลียร์ข้อมูลทุกรายการเป็น 0
-            if (document.documentElement.getAttribute('data-clean-state') === 'true' && !localStorage.getItem('pettyCashApp_v2_clone_initialized')) {
+            // หากเป็นไฟล์สำเนา ให้เคลียร์ข้อมูลทุกรายการเป็น 0 ทันทีในหน่วยความจำ
+            if (document.documentElement.getAttribute('data-clean-state') === 'true') {
                 appState = {
                     projectName: "",
                     gsheetUrl: "",
@@ -1851,8 +1890,12 @@
                     pendingBills: [],
                     reimbursedBatches: []
                 };
-                localStorage.setItem('pettyCashApp_v2', JSON.stringify(appState));
-                localStorage.setItem('pettyCashApp_v2_clone_initialized', 'true');
+            }
+            // รองรับการส่ง Google Sheet URL ผ่านลิงก์ เช่น ?sheet=https://script.google.com/.../exec
+            const urlParams = new URLSearchParams(window.location.search);
+            const sheetParam = urlParams.get('sheet');
+            if (sheetParam) {
+                appState.gsheetUrl = sheetParam.trim();
             }
             const recordForm = document.getElementById('record-form');
             if (recordForm) {
