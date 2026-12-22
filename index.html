@@ -1856,21 +1856,40 @@ function sendDailyTelegramReport() {
             const manifest = {
                 name: "ระบบบันทึกรับ-จ่าย และจัดการวงเงิน",
                 short_name: "รับ-จ่าย",
-                start_url: ".",
+                start_url: location.href,
                 display: "standalone",
                 background_color: "#0f172a",
                 theme_color: "#0f172a",
                 icons: [{
-                    src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2310b981'/><text y='.9em' font-size='70' x='12'>💰</text></svg>",
+                    src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%2310b981'/><text y='125' font-size='110' x='26'>💰</text></svg>",
                     sizes: "192x192",
+                    type: "image/svg+xml"
+                }, {
+                    src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%2310b981'/><text y='340' font-size='290' x='75'>💰</text></svg>",
+                    sizes: "512x512",
                     type: "image/svg+xml"
                 }]
             };
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            // ใช้ Data URI เพื่อให้ GitHub Pages / Chrome / Edge อ่าน Manifest ได้เสถียรกว่า Blob URL
             const link = document.createElement('link');
             link.rel = 'manifest';
-            link.href = URL.createObjectURL(blob);
+            link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
             document.head.appendChild(link);
+
+            // ลงทะเบียน Service Worker แบบ Minimal เพื่อให้เบราว์เซอร์ยอมรับเงื่อนไขการติดตั้ง PWA
+            if ('serviceWorker' in navigator && location.protocol === 'https:') {
+                const swCode = `
+                    self.addEventListener('install', (e) => self.skipWaiting());
+                    self.addEventListener('activate', (e) => self.clients.claim());
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(fetch(e.request).catch(() => new Response('Offline')));
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch((err) => {
+                    console.log('SW registration note:', err);
+                });
+            }
         })();
 
         window.addEventListener('beforeinstallprompt', (e) => {
