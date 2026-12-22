@@ -1781,6 +1781,7 @@ function sendDailyTelegramReport() {
         function sendDailySummaryTelegram(force = false) {
             const today = new Date().toLocaleDateString('th-TH');
             const projTitle = appState.projectName ? ` - ${appState.projectName}` : '';
+            const catIcons = { 'เงินสดย่อย': '💰', 'เงินสำรองจ่าย': '💼', 'เงินฉุกเฉิน': '🚨' };
             let lines = [`<b>📊 สรุปวงเงินคงเหลือประจำวัน (${today})${projTitle}</b>\n`];
             ['เงินสดย่อย', 'เงินสำรองจ่าย', 'เงินฉุกเฉิน'].forEach(cat => {
                 const fund = appState.funds[cat];
@@ -1791,7 +1792,8 @@ function sendDailyTelegramReport() {
                 const extras = getExtraItemsTotal(cat);
                 const total = cash + pending + reimbursed + extras;
                 const diff = total - Number(fund.limit || 0);
-                lines.push(`• <b>${cat}</b>\n  คงเหลือในบัญชี: ${formatMoney(cash)} บ.\n  บิลรอเบิก: ${formatMoney(pending)} บ.\n  รอรับคืน: ${formatMoney(reimbursed)} บ.\n  รวม: ${formatMoney(total)} บ. (ส่วนต่าง: ${formatMoney(diff)} บ.)`);
+                const diffIcon = Math.abs(diff) < 0.01 ? '✅' : '⚠️';
+                lines.push(`${catIcons[cat] || '🔹'} <b>${cat}</b>\n  💵 คงเหลือในบัญชี: ${formatMoney(cash)} บ.\n  🧾 บิลรอเบิก: ${formatMoney(pending)} บ.\n  ⏳ รอรับคืน: ${formatMoney(reimbursed)} บ.\n  🧮 รวม: ${formatMoney(total)} บ. (${diffIcon} ส่วนต่าง: ${formatMoney(diff)} บ.)`);
             });
             sendTelegramMessage(lines.join('\n\n'), force);
         }
@@ -1806,7 +1808,8 @@ function sendDailyTelegramReport() {
                 due.setHours(0, 0, 0, 0);
                 const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
                 if (force || diffDays <= 0 || diffDays === 1 || diffDays === 3 || diffDays === 5) {
-                    alerts.push(`• ชุดที่ ${set.id}: ${set.name} (ยอด ${formatMoney(set.amount)} บ.)\n  กำหนดคืน: ${set.dueDate} (เหลือ ${diffDays} วัน)`);
+                    const urgencyIcon = diffDays <= 1 ? '🔴' : (diffDays <= 3 ? '🟠' : '🟡');
+                    alerts.push(`${urgencyIcon} ชุดที่ ${set.id}: ${set.name} (💵 ${formatMoney(set.amount)} บ.)\n  📅 กำหนดคืน: ${set.dueDate} (เหลือ ${diffDays} วัน)`);
                 }
             });
             if (alerts.length === 0) {
@@ -2035,7 +2038,8 @@ function sendDailyTelegramReport() {
                     recordForm.reset();
                     saveState(newTx);
                     showToast('บันทึกข้อมูลเรียบร้อยแล้ว');
-                    sendTelegramMessage(`<b>📝 บันทึกรายการใหม่ (${category})</b>\nรายการ: ${desc}\nเบิก-ออก: ${formatMoney(outAmt)}\nคืน-เข้า: ${formatMoney(inAmt)}\nผู้เบิก: ${person || '-'}`);
+                    const catIcons = { 'เงินสดย่อย': '💰', 'เงินสำรองจ่าย': '💼', 'เงินฉุกเฉิน': '🚨' };
+                    sendTelegramMessage(`<b>📝 บันทึกรายการใหม่ ${catIcons[category] || ''} (${category})</b>\n📌 รายการ: ${desc}\n📤 เบิก-ออก: ${formatMoney(outAmt)} บ.\n📥 คืน-เข้า: ${formatMoney(inAmt)} บ.\n👤 ผู้เบิก: ${person || '-'}`);
                 });
             }
             renderAll();
