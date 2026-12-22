@@ -241,8 +241,8 @@
                             <span class="text-xs font-semibold text-purple-800">ส่วนต่าง</span>
                             <span class="font-bold text-purple-700" id="card-emergency-diff">0.00</span>
                         </div>
-                        <div class="p-2.5 bg-slate-100 rounded-lg border border-slate-200 text-xs text-slate-600">
-                            <span class="font-semibold text-slate-700">หมายเหตุ:</span> ฉุกเฉินแผ่นดินไหว (คืน 23/6/68)
+                        <div id="card-emergency-note-container" class="p-2.5 bg-slate-100 rounded-lg border border-slate-200 text-xs text-slate-600">
+                            <span class="font-semibold text-slate-700">หมายเหตุ:</span> <span id="card-emergency-note">ฉุกเฉินแผ่นดินไหว (คืน 23/6/68)</span>
                         </div>
                     </div>
                 </div>
@@ -845,7 +845,7 @@
             funds: {
                 'เงินสดย่อย': { enabled: true, limit: 30000, initialIn: 393241.95, initialOut: 386253.95, visitorChange: 200, extraItems: [{ id: 1, name: 'เงินทอน VISITOR (ป้อมหน้า)', amount: 200 }] },
                 'เงินสำรองจ่าย': { enabled: true, limit: 0, initialIn: 247503.00, initialOut: 247503.00, visitorChange: 0, extraItems: [] },
-                'เงินฉุกเฉิน': { enabled: true, limit: 0, initialIn: 130000.00, initialOut: 130000.00, visitorChange: 0, extraItems: [] }
+                'เงินฉุกเฉิน': { enabled: true, limit: 0, initialIn: 130000.00, initialOut: 130000.00, visitorChange: 0, extraItems: [], note: "ฉุกเฉินแผ่นดินไหว (คืน 23/6/68)" }
             },
             people: ["หนึ่ง", "เกศ", "ดำ", "ลี่", "อื่นๆ"],
             telegram: {
@@ -1090,6 +1090,17 @@
                     const diffEl = document.getElementById('card-emergency-diff');
                     diffEl.innerText = formatMoney(diff);
                     diffEl.className = `font-bold ${Math.abs(diff) < 0.01 ? 'text-emerald-600' : 'text-rose-600'}`;
+                    const noteContainer = document.getElementById('card-emergency-note-container');
+                    const noteEl = document.getElementById('card-emergency-note');
+                    if (noteContainer && noteEl) {
+                        const noteText = fund.note !== undefined ? fund.note : '';
+                        if (noteText.trim()) {
+                            noteEl.innerText = noteText;
+                            noteContainer.classList.remove('hidden');
+                        } else {
+                            noteContainer.classList.add('hidden');
+                        }
+                    }
                 }
             });
 
@@ -1318,6 +1329,12 @@
             if (fundsContainer) {
                 fundsContainer.innerHTML = ['เงินสดย่อย', 'เงินสำรองจ่าย', 'เงินฉุกเฉิน'].map(cat => {
                     const fund = appState.funds[cat];
+                    const noteInputHtml = cat === 'เงินฉุกเฉิน' ? `
+                        <div class="w-full pt-2 mt-1 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center gap-2">
+                            <span class="text-xs font-medium text-slate-600 whitespace-nowrap">หมายเหตุ:</span>
+                            <input type="text" id="fund-note-${cat}" value="${(fund.note || '').replace(/"/g, '&quot;')}" placeholder="เช่น ฉุกเฉินแผ่นดินไหว (คืน 23/6/68) หรือเว้นว่างเพื่อซ่อน" class="flex-grow px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    ` : '';
                     return `
                         <div class="flex flex-wrap items-center justify-between gap-3 p-3 bg-slate-50 rounded-lg border border-slate-200">
                             <label class="inline-flex items-center space-x-2 cursor-pointer font-semibold text-slate-700">
@@ -1328,6 +1345,7 @@
                                 <span class="text-xs text-slate-500">วงเงินตั้งต้น:</span>
                                 <input type="number" step="0.01" id="fund-limit-${cat}" value="${fund.limit}" class="w-32 px-2.5 py-1.5 border border-slate-300 rounded-lg text-right text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
+                            ${noteInputHtml}
                         </div>
                     `;
                 }).join('');
@@ -1663,6 +1681,10 @@ function sendDailyTelegramReport() {
             ['เงินสดย่อย', 'เงินสำรองจ่าย', 'เงินฉุกเฉิน'].forEach(cat => {
                 appState.funds[cat].enabled = document.getElementById(`fund-enable-${cat}`).checked;
                 appState.funds[cat].limit = parseFloat(document.getElementById(`fund-limit-${cat}`).value) || 0;
+                const noteEl = document.getElementById(`fund-note-${cat}`);
+                if (noteEl) {
+                    appState.funds[cat].note = noteEl.value.trim();
+                }
             });
             saveState();
             showToast('บันทึกการตั้งค่าวงเงินเรียบร้อยแล้ว');
@@ -1825,8 +1847,9 @@ function sendDailyTelegramReport() {
         function cloneProgram() {
             // คัดลอกโครงสร้าง HTML ปัจจุบันทั้งหมด
             const cloneDoc = document.documentElement.cloneNode(true);
-            // ทำเครื่องหมายว่าเป็นไฟล์สำเนา
+            // ทำเครื่องหมายว่าเป็นไฟล์สำเนา และให้เคลียร์ข้อมูลทั้งหมดเป็น 0 เมื่อเปิดใช้งาน
             cloneDoc.setAttribute('data-is-clone', 'true');
+            cloneDoc.setAttribute('data-clean-state', 'true');
             // ลบเมนู "ทำสำเนาโปรแกรม" ออกจากไฟล์ที่ถูกสำเนา (ทั้งในหน้าตั้งค่าและปุ่มอื่นๆ ถ้ามี)
             const cloneCard = cloneDoc.querySelector('#setting-clone-card');
             if (cloneCard) cloneCard.remove();
@@ -1845,7 +1868,7 @@ function sendDailyTelegramReport() {
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
 
-            showToast('ดาวน์โหลดสำเนาโปรแกรมเรียบร้อยแล้ว (ไฟล์สำเนาจะไม่มีปุ่มทำสำเนา)');
+            showToast('ดาวน์โหลดสำเนาโปรแกรมเรียบร้อยแล้ว (ข้อมูลในสำเนาจะถูกเคลียร์เป็น 0 และไม่มีเมนูทำสำเนา)');
         }
 
         // Initialize on load
@@ -1929,6 +1952,37 @@ function sendDailyTelegramReport() {
                 if (cloneCard) cloneCard.remove();
                 const cloneBtn = document.getElementById('btn-clone-app');
                 if (cloneBtn) cloneBtn.remove();
+            }
+            // หากเป็นไฟล์สำเนาที่เพิ่งเปิดครั้งแรก ให้เคลียร์ข้อมูลทุกรายการเป็น 0
+            if (document.documentElement.getAttribute('data-clean-state') === 'true' && !localStorage.getItem('pettyCashApp_v2_clone_initialized')) {
+                appState = {
+                    projectName: "",
+                    gsheetUrl: "",
+                    funds: {
+                        'เงินสดย่อย': { enabled: true, limit: 0, initialIn: 0, initialOut: 0, visitorChange: 0, extraItems: [] },
+                        'เงินสำรองจ่าย': { enabled: true, limit: 0, initialIn: 0, initialOut: 0, visitorChange: 0, extraItems: [] },
+                        'เงินฉุกเฉิน': { enabled: true, limit: 0, initialIn: 0, initialOut: 0, visitorChange: 0, extraItems: [], note: "" }
+                    },
+                    people: [],
+                    telegram: {
+                        enabled: false,
+                        botToken: "",
+                        chatId: "",
+                        dailySummaryEnabled: false,
+                        dailySummaryTime: "18:00",
+                        lastSummaryDate: "",
+                        lastAdvanceAlertDate: ""
+                    },
+                    advanceSets: [
+                        { id: 1, name: "", dueDate: "", amount: 0 },
+                        { id: 2, name: "", dueDate: "", amount: 0 }
+                    ],
+                    transactions: [],
+                    pendingBills: [],
+                    reimbursedBatches: []
+                };
+                localStorage.setItem('pettyCashApp_v2', JSON.stringify(appState));
+                localStorage.setItem('pettyCashApp_v2_clone_initialized', 'true');
             }
             const recordForm = document.getElementById('record-form');
             if (recordForm) {
