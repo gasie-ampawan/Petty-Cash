@@ -118,7 +118,7 @@
         <!-- ==================== TAB 1: DASHBOARD (ภาพรวมวงเงิน) ==================== -->
         <section id="view-dashboard" class="space-y-6">
             
-            <!-- Top Summary Table (เหมือนภาพ image_b1f79d) -->
+            <!-- Top Summary Table -->
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
                     <h2 class="font-bold text-slate-800 text-base flex items-center space-x-2">
@@ -139,17 +139,13 @@
                                 <th class="px-5 py-3 text-right">เงินคงเหลือในบัญชี</th>
                             </tr>
                         </thead>
-                        <tbody id="summary-table-body" class="divide-y divide-slate-200">
-                            <!-- Populated by JS -->
-                        </tbody>
-                        <tfoot id="summary-table-foot" class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-300">
-                            <!-- Populated by JS -->
-                        </tfoot>
+                        <tbody id="summary-table-body" class="divide-y divide-slate-200"></tbody>
+                        <tfoot id="summary-table-foot" class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
                     </table>
                 </div>
             </div>
 
-            <!-- 3 Fund Cards (เงินสดย่อย, เงินสำรองจ่าย, เงินฉุกเฉิน) -->
+            <!-- 3 Fund Cards -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 
                 <!-- Card 1: เงินสดย่อย -->
@@ -171,7 +167,6 @@
                             <span class="text-slate-600">รายการส่งเบิกแล้วรอรับคืน</span>
                             <span class="font-semibold text-amber-600" id="card-petty-reimbursed">0.00</span>
                         </div>
-                        <!-- รายการย่อยเพิ่มเติม (แสดงผลอย่างเดียวในหน้าสรุป) -->
                         <div id="card-petty-extras" class="space-y-2"></div>
                         <div class="flex justify-between items-center pt-2 border-t border-slate-200 font-bold text-base">
                             <span>รวมวงเงินสดย่อย</span>
@@ -272,14 +267,12 @@
                                 <th class="px-4 py-3 text-center">สถานะ</th>
                             </tr>
                         </thead>
-                        <tbody id="reconcile-table-body" class="divide-y divide-slate-200">
-                            <!-- Populated by JS -->
-                        </tbody>
+                        <tbody id="reconcile-table-body" class="divide-y divide-slate-200"></tbody>
                     </table>
                 </div>
             </div>
 
-            <!-- Tracking Advance Sets (ติดตามสำรองจ่ายชุดที่ 1, 2 ตามภาพ image_b1a714) -->
+            <!-- Tracking Advance Sets -->
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="px-5 py-4 bg-cyan-50 border-b border-cyan-100 flex flex-wrap justify-between items-center gap-2">
                     <h2 class="font-bold text-cyan-900 text-base flex items-center space-x-2">
@@ -302,9 +295,7 @@
                                 <th class="px-4 py-2.5 border border-cyan-600 text-right">จำนวนเงินที่เบิก</th>
                             </tr>
                         </thead>
-                        <tbody id="advance-tracker-body" class="divide-y divide-slate-200">
-                            <!-- Populated by JS -->
-                        </tbody>
+                        <tbody id="advance-tracker-body" class="divide-y divide-slate-200"></tbody>
                     </table>
                 </div>
             </div>
@@ -314,7 +305,7 @@
         <section id="view-record" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
-                <!-- Form Card (เหมือนแบบฟอร์ม image_afe52a) -->
+                <!-- Form Card -->
                 <div class="lg:col-span-5">
                     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden sticky top-32">
                         <div class="bg-emerald-600 text-white px-5 py-4">
@@ -325,15 +316,11 @@
                             <p class="text-xs text-emerald-100 mt-0.5">หากเป็นรายการ "เงินเบิก-เงินออก" ระบบจะส่งไปที่แถบบิลรอเบิกให้อัตโนมัติ</p>
                         </div>
                         <form id="record-form" class="p-5 space-y-4">
-                            <!-- ประเภทวงเงิน -->
                             <div>
                                 <label class="block text-sm font-semibold text-slate-700 mb-2">รายการ (ประเภทวงเงิน) <span class="text-rose-500">*</span></label>
-                                <div id="record-category-radios" class="space-y-2">
-                                    <!-- Populated by JS based on active funds -->
-                                </div>
+                                <div id="record-category-radios" class="space-y-2"></div>
                             </div>
 
-                            <!-- จำนวนเงินเบิก-เงินออก -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-sm font-semibold text-rose-700 mb-1">จำนวนเงินเบิก-เงินออก</label>
@@ -349,18 +336,14 @@
                                 </div>
                             </div>
 
-                            <!-- รายการที่เบิก -->
                             <div>
                                 <label class="block text-sm font-semibold text-slate-700 mb-1">รายการที่เบิก / รายละเอียด <span class="text-rose-500">*</span></label>
                                 <input type="text" id="input-desc" required placeholder="เช่น ซื้อ Epoxy ซ่อมห้อง จขร หรือ PC1-68008" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
 
-                            <!-- ผู้เบิก -->
                             <div>
                                 <label class="block text-sm font-semibold text-slate-700 mb-1">ผู้เบิก</label>
-                                <select id="input-person" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
-                                    <!-- Populated by JS -->
-                                </select>
+                                <select id="input-person" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white"></select>
                             </div>
 
                             <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-lg shadow transition flex items-center justify-center space-x-2">
@@ -371,7 +354,7 @@
                     </div>
                 </div>
 
-                <!-- History Table (เหมือนภาพ image_b0b825) -->
+                <!-- History Table -->
                 <div class="lg:col-span-7">
                     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                         <div class="px-5 py-4 bg-purple-800 text-white flex flex-wrap justify-between items-center gap-2">
@@ -398,9 +381,7 @@
                                         <th class="px-4 py-2.5 text-center">ผู้เบิก</th>
                                     </tr>
                                 </thead>
-                                <tbody id="tx-table-body" class="divide-y divide-slate-200">
-                                    <!-- Populated by JS -->
-                                </tbody>
+                                <tbody id="tx-table-body" class="divide-y divide-slate-200"></tbody>
                             </table>
                         </div>
                     </div>
@@ -437,9 +418,7 @@
                                     <th class="px-2 py-2 text-center">I-Prop</th>
                                 </tr>
                             </thead>
-                            <tbody id="pending-petty-body" class="divide-y divide-slate-100">
-                                <!-- Populated by JS -->
-                            </tbody>
+                            <tbody id="pending-petty-body" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
                     <div class="bg-rose-50 px-4 py-2.5 border-t border-rose-200 flex justify-between items-center text-sm font-bold text-rose-900">
@@ -473,9 +452,7 @@
                                     <th class="px-2 py-2 text-center">I-Prop</th>
                                 </tr>
                             </thead>
-                            <tbody id="pending-advance-body" class="divide-y divide-slate-100">
-                                <!-- Populated by JS -->
-                            </tbody>
+                            <tbody id="pending-advance-body" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
                     <div class="bg-cyan-50 px-4 py-2.5 border-t border-cyan-200 flex justify-between items-center text-sm font-bold text-cyan-900">
@@ -509,9 +486,7 @@
                                     <th class="px-2 py-2 text-center">I-Prop</th>
                                 </tr>
                             </thead>
-                            <tbody id="pending-emergency-body" class="divide-y divide-slate-100">
-                                <!-- Populated by JS -->
-                            </tbody>
+                            <tbody id="pending-emergency-body" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
                     <div class="bg-purple-50 px-4 py-2.5 border-t border-purple-200 flex justify-between items-center text-sm font-bold text-purple-900">
@@ -541,9 +516,7 @@
                                     <th class="px-4 py-2.5 text-center">จัดการ</th>
                                 </tr>
                             </thead>
-                            <tbody id="reimbursed-petty-body" class="divide-y divide-slate-100">
-                                <!-- Populated by JS -->
-                            </tbody>
+                            <tbody id="reimbursed-petty-body" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
                     <div class="bg-rose-50 px-5 py-3 border-t border-rose-200 flex justify-between items-center font-bold text-rose-900">
@@ -568,9 +541,7 @@
                                     <th class="px-4 py-2.5 text-center">จัดการ</th>
                                 </tr>
                             </thead>
-                            <tbody id="reimbursed-other-body" class="divide-y divide-slate-100">
-                                <!-- Populated by JS -->
-                            </tbody>
+                            <tbody id="reimbursed-other-body" class="divide-y divide-slate-100"></tbody>
                         </table>
                     </div>
                     <div class="bg-slate-100 px-5 py-3 border-t border-slate-200 flex justify-between items-center font-bold text-slate-800">
@@ -605,9 +576,7 @@
                         <i class="fa-solid fa-sliders text-emerald-400"></i>
                         <h3 class="font-bold text-base">ตั้งค่าจำนวนวงเงิน & เปิด/ปิดการใช้งาน</h3>
                     </div>
-                    <div id="settings-funds-container" class="p-5 space-y-4">
-                        <!-- Populated by JS -->
-                    </div>
+                    <div id="settings-funds-container" class="p-5 space-y-4"></div>
                     <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end">
                         <button onclick="saveFundSettings()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2 rounded-lg shadow transition">
                             <i class="fa-solid fa-floppy-disk mr-1"></i>บันทึกตั้งค่าวงเงิน
@@ -628,13 +597,11 @@
                                 <i class="fa-solid fa-plus mr-1"></i>เพิ่มชื่อ
                             </button>
                         </div>
-                        <div id="settings-people-list" class="flex flex-wrap gap-2 pt-2">
-                            <!-- Populated by JS -->
-                        </div>
+                        <div id="settings-people-list" class="flex flex-wrap gap-2 pt-2"></div>
                     </div>
                 </div>
 
-                <!-- 2.5 จัดการรายการย่อยเพิ่มเติมในหน้าสรุป (เช่น เงินทอน VISITOR) -->
+                <!-- 2.5 จัดการรายการย่อยเพิ่มเติมในหน้าสรุป -->
                 <div class="bg-white rounded-xl shadow-sm border border-rose-200 overflow-hidden lg:col-span-2">
                     <div class="bg-rose-600 text-white px-5 py-3.5 flex flex-wrap justify-between items-center gap-2">
                         <div class="flex items-center space-x-2">
@@ -645,9 +612,7 @@
                             <i class="fa-solid fa-plus"></i><span>เพิ่มรายการในเงินสดย่อย</span>
                         </button>
                     </div>
-                    <div id="settings-extras-list" class="p-5 space-y-2">
-                        <!-- Populated by JS -->
-                    </div>
+                    <div id="settings-extras-list" class="p-5 space-y-2"></div>
                 </div>
 
                 <!-- 3. ตั้งค่าการแจ้งเตือนผ่าน Telegram & สรุปรายวัน -->
@@ -782,6 +747,17 @@
                     <p class="text-xs text-slate-500 mt-1">นำ URL ที่ได้จากการ Deploy Google Apps Script มาวางที่นี่</p>
                 </div>
 
+                <!-- ปุ่มคัดลอกลิงก์แชร์ให้เครื่องอื่น -->
+                <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs text-emerald-900">
+                        <p class="font-bold">ส่งลิงก์ให้เครื่องอื่นใช้งานร่วมกัน</p>
+                        <p class="text-emerald-700">ลิงก์นี้จะแนบ `?sheet=...` เพื่อดึงข้อมูลล่าสุดให้อัตโนมัติ</p>
+                    </div>
+                    <button type="button" onclick="copyShareLink()" class="px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition whitespace-nowrap">
+                        <i class="fa-solid fa-share-nodes mr-1"></i>คัดลอกลิงก์แชร์
+                    </button>
+                </div>
+
                 <!-- ส่วนแสดงโค้ด Google Apps Script พร้อมปุ่มคัดลอก -->
                 <div class="pt-3 border-t border-slate-200">
                     <div class="flex items-center justify-between mb-1.5">
@@ -804,7 +780,7 @@
                     </button>
                     <div class="flex space-x-2">
                         <button onclick="closeModal('settingsModal')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg">ยกเลิก</button>
-                        <button onclick="saveGsheetUrl()" class="px-4 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow">บันทึกการตั้งค่า</button>
+                        <button onclick="saveGsheetUrl()" class="px-4 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow">ดึงข้อมูล & บันทึก</button>
                     </div>
                 </div>
             </div>
@@ -838,7 +814,6 @@
     </div>
 
     <script>
-        // ================= INITIAL MOCK DATA (จากภาพที่ผู้ใช้แนบ) =================
         const INITIAL_STATE = {
             projectName: "",
             gsheetUrl: "",
@@ -868,7 +843,6 @@
                 { id: 104, date: "7/8/2025, 18:53:12", category: "เงินสดย่อย", out: 0, in: 6770.40, desc: "PC1-68008", person: "" }
             ],
             pendingBills: [
-                // เงินสดย่อย (ยอดรวม 5,517.00 ตามภาพ)
                 { id: 201, category: "เงินสดย่อย", desc: "ค่าป้ายไวนิล AGM 69-700", amount: 1508.00, iprop: "Yes", selected: false },
                 { id: 202, category: "เงินสดย่อย", desc: "ค่ารถไปรับป้ายไวนิล AGM", amount: 132.00, iprop: "Yes", selected: false },
                 { id: 203, category: "เงินสดย่อย", desc: "ค่ารถไปส่งเอกสาร กบค. 3 ห้อง วท. 14/12/69", amount: 450.00, iprop: "No", selected: false },
@@ -876,15 +850,132 @@
                 { id: 205, category: "เงินสดย่อย", desc: "เครื่องฟอกอากาศ ในห้องนิติและชั้น 5", amount: 2818.00, iprop: "No", selected: false }
             ],
             reimbursedBatches: [
-                // เงินสดย่อย ส่งเบิกแล้ว (ยอดรวม 17,295.00 ตามภาพ)
                 { id: 301, date: "15/12/2026", category: "เงินสดย่อย", batchCode: "PC-69018/PC-69019", amount: 10810.00 },
                 { id: 302, date: "20/12/2026", category: "เงินสดย่อย", batchCode: "PC-69020", amount: 6485.00 }
             ]
         };
 
-        // ไม่ใช้ localStorage เพื่อป้องกันข้อมูลปนกันเมื่อหลาย User ใช้เครื่องเดียวกัน
         let appState = JSON.parse(JSON.stringify(INITIAL_STATE));
         let activeReimburseCategory = 'เงินสดย่อย';
+
+        const GAS_SCRIPT_TEMPLATE = `const SHEET_STATE = 'AppState';
+const SHEET_RESPONSES = 'Form_Responses1';
+
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName(SHEET_STATE);
+    if (!sheet) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, message: 'ยังไม่มีข้อมูลใน AppState' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    const raw = sheet.getRange('A1').getValue();
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, state: raw ? JSON.parse(raw) : null }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    let stateSheet = ss.getSheetByName(SHEET_STATE);
+    if (!stateSheet) stateSheet = ss.insertSheet(SHEET_STATE);
+    stateSheet.getRange('A1').setValue(JSON.stringify(payload.state));
+    stateSheet.getRange('B1').setValue('อัปเดตล่าสุด: ' + new Date().toLocaleString('th-TH'));
+
+    if (payload.newTransaction) {
+      let txSheet = ss.getSheetByName(SHEET_RESPONSES);
+      if (!txSheet) {
+        txSheet = ss.insertSheet(SHEET_RESPONSES);
+        txSheet.appendRow(['วันที่-เวลา', 'รายการ', 'จำนวนเงินเบิก-เงินออก', 'จำนวนเงินคืน-เงินเข้า', 'รายการที่เบิก', 'ผู้เบิก']);
+      }
+      const tx = payload.newTransaction;
+      txSheet.appendRow([tx.date, tx.category, tx.out || '', tx.in || '', tx.desc, tx.person || '']);
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function sendDailyTelegramReport() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const stateSheet = ss.getSheetByName(SHEET_STATE);
+  if (!stateSheet) return;
+  const raw = stateSheet.getRange('A1').getValue();
+  if (!raw) return;
+
+  const appState = JSON.parse(raw);
+  const tg = appState.telegram;
+  if (!tg || !tg.enabled || !tg.botToken || !tg.chatId) return;
+
+  const todayStr = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'dd/MM/yyyy');
+  const formatNum = (n) => Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const catIcons = { 'เงินสดย่อย': '💰', 'เงินสำรองจ่าย': '💼', 'เงินฉุกเฉิน': '🚨' };
+
+  let lines = ['<b>📊 สรุปวงเงินคงเหลือประจำวัน (' + todayStr + ')</b>'];
+  ['เงินสดย่อย', 'เงินสำรองจ่าย', 'เงินฉุกเฉิน'].forEach(cat => {
+    const fund = appState.funds[cat];
+    if (!fund || !fund.enabled) return;
+    const cash = Number(fund.initialIn || 0) - Number(fund.initialOut || 0);
+    const pending = (appState.pendingBills || []).filter(b => b.category === cat).reduce((s, b) => s + Number(b.amount || 0), 0);
+    const reimbursed = (appState.reimbursedBatches || []).filter(r => r.category === cat).reduce((s, r) => s + Number(r.amount || 0), 0);
+    const extras = (fund.extraItems || []).reduce((s, i) => s + Number(i.amount || 0), 0);
+    const total = cash + pending + reimbursed + extras;
+    const diff = total - Number(fund.limit || 0);
+    const diffIcon = Math.abs(diff) < 0.01 ? '✅' : '⚠️';
+    lines.push((catIcons[cat] || '🔹') + ' <b>' + cat + '</b>\\n  💵 คงเหลือในบัญชี: ' + formatNum(cash) + ' บ.\\n  🧾 บิลรอเบิก: ' + formatNum(pending) + ' บ.\\n  ⏳ รอรับคืน: ' + formatNum(reimbursed) + ' บ.\\n  🧮 รวม: ' + formatNum(total) + ' บ. (' + diffIcon + ' ส่วนต่าง: ' + formatNum(diff) + ' บ.)');
+  });
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  let alerts = [];
+  (appState.advanceSets || []).forEach(set => {
+    if (!set.name || !set.dueDate) return;
+    const due = new Date(set.dueDate);
+    due.setHours(0, 0, 0, 0);
+    const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+    if (diffDays <= 0 || diffDays === 1 || diffDays === 3 || diffDays === 5) {
+      const urgencyIcon = diffDays <= 1 ? '🔴' : (diffDays <= 3 ? '🟠' : '🟡');
+      alerts.push(urgencyIcon + ' ชุดที่ ' + set.id + ': ' + set.name + ' (💵 ' + formatNum(set.amount) + ' บ.)\\n  📅 กำหนดคืน: ' + set.dueDate + ' (เหลือ ' + diffDays + ' วัน)');
+    }
+  });
+
+  if (alerts.length > 0) {
+    lines.push('\\n<b>⏰ แจ้งเตือนกำหนดเคลียร์คืนเงินสำรองจ่าย</b>\\n' + alerts.join('\\n'));
+  }
+
+  UrlFetchApp.fetch('https://api.telegram.org/bot' + tg.botToken + '/sendMessage', {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify({
+      chat_id: tg.chatId,
+      text: lines.join('\\n\\n'),
+      parse_mode: 'HTML'
+    }),
+    muteHttpExceptions: true
+  });
+}`;
+
+        function copyGasCode() {
+            const gasArea = document.getElementById('gas-code-display');
+            if (!gasArea) return;
+            navigator.clipboard.writeText(gasArea.value).then(() => {
+                showToast('คัดลอกโค้ด Google Apps Script (v2.1) เรียบร้อยแล้ว');
+            }).catch(() => {
+                gasArea.select();
+                document.execCommand('copy');
+                showToast('คัดลอกโค้ด Google Apps Script (v2.1) เรียบร้อยแล้ว');
+            });
+        }
 
         function saveState(newTransaction = null) {
             renderAll();
@@ -894,7 +985,6 @@
         async function syncToGoogleSheet(newTransaction = null) {
             if (!appState.gsheetUrl) return;
             try {
-                // ใช้ text/plain;charset=utf-8 เพื่อหลีกเลี่ยงปัญหา CORS Preflight กับ Google Apps Script
                 await fetch(appState.gsheetUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -912,16 +1002,36 @@
         async function loadFromGoogleSheet() {
             if (!appState.gsheetUrl) return;
             try {
-                const res = await fetch(appState.gsheetUrl);
+                const sep = appState.gsheetUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${appState.gsheetUrl}${sep}t=${Date.now()}`, { cache: 'no-store' });
                 const data = await res.json();
                 if (data.ok && data.state) {
+                    const currentUrl = appState.gsheetUrl;
                     appState = data.state;
+                    appState.gsheetUrl = currentUrl;
                     renderAll();
                     showToast('ซิงก์ข้อมูลล่าสุดจาก Google Sheet สำเร็จ');
                 }
             } catch (err) {
                 console.error('Google Sheet Load Error:', err);
+                showToast('⚠️ ดึงข้อมูลจาก Google Sheet ไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ Deploy (Anyone)');
             }
+        }
+
+        function copyShareLink() {
+            const urlInput = document.getElementById('gsheet-url-input');
+            const sheetUrl = (urlInput ? urlInput.value.trim() : '') || appState.gsheetUrl;
+            if (!sheetUrl) {
+                showToast('กรุณาใส่ Google Apps Script Web App URL ก่อนคัดลอกลิงก์แชร์');
+                return;
+            }
+            const baseUrl = window.location.origin + window.location.pathname;
+            const shareUrl = `${baseUrl}?sheet=${encodeURIComponent(sheetUrl)}`;
+            navigator.clipboard.writeText(shareUrl).then(() => {
+                showToast('คัดลอกลิงก์แชร์พร้อมเชื่อมต่อ Sheet แล้ว ส่งให้เครื่องอื่นเปิดได้เลย!');
+            }).catch(() => {
+                prompt('คัดลอกลิงก์นี้ส่งให้เครื่องอื่น:', shareUrl);
+            });
         }
 
         function formatMoney(num) {
@@ -941,7 +1051,6 @@
             setTimeout(() => banner.classList.add('hidden'), 4000);
         }
 
-        // ================= TABS & MODALS =================
         function switchTab(tabId) {
             ['dashboard', 'record', 'pending', 'reimbursed', 'settings'].forEach(t => {
                 document.getElementById(`view-${t}`).classList.add('hidden');
@@ -972,7 +1081,6 @@
             el.classList.remove('flex');
         }
 
-        // ================= RENDERING FUNCTIONS =================
         function renderAll() {
             const headerProj = document.getElementById('header-project-name');
             if (headerProj) {
@@ -1019,12 +1127,8 @@
                 const fin = Number(fund.initialIn || 0);
                 const fout = Number(fund.initialOut || 0);
                 const cash = fin - fout;
-                const pending = appState.pendingBills
-                    .filter(b => b.category === cat)
-                    .reduce((s, b) => s + Number(b.amount || 0), 0);
-                const reimbursed = appState.reimbursedBatches
-                    .filter(r => r.category === cat)
-                    .reduce((s, r) => s + Number(r.amount || 0), 0);
+                const pending = appState.pendingBills.filter(b => b.category === cat).reduce((s, b) => s + Number(b.amount || 0), 0);
+                const reimbursed = appState.reimbursedBatches.filter(r => r.category === cat).reduce((s, r) => s + Number(r.amount || 0), 0);
                 const extras = getExtraItemsTotal(cat);
                 const totalFund = cash + pending + reimbursed + extras;
                 const limit = Number(fund.limit || 0);
@@ -1061,7 +1165,6 @@
                     </tr>
                 `;
 
-                // Update individual cards
                 if (cat === 'เงินสดย่อย') {
                     document.getElementById('card-petty-limit-badge').innerText = `วงเงิน ${formatMoney(limit)}`;
                     document.getElementById('card-petty-cash').innerText = formatMoney(cash);
@@ -1115,7 +1218,6 @@
             `;
             if (reconcileBody) reconcileBody.innerHTML = reconcileHtml;
 
-            // Advance tracker
             const trackerBody = document.getElementById('advance-tracker-body');
             if (trackerBody) {
                 const today = new Date();
@@ -1522,7 +1624,6 @@
                 amount: total
             });
 
-            // Remove from pending
             appState.pendingBills = appState.pendingBills.filter(b => !(b.category === activeReimburseCategory && b.selected));
 
             closeModal('reimburseModal');
@@ -1539,7 +1640,6 @@
             const now = new Date();
             const dateStr = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}, ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
 
-            // บันทึกเป็นเงินเข้า
             appState.transactions.push({
                 id: Date.now(),
                 date: dateStr,
@@ -1551,21 +1651,22 @@
             });
             appState.funds[batch.category].initialIn += batch.amount;
 
-            // ลบออกจากรายการรอรับคืน
             appState.reimbursedBatches.splice(idx, 1);
 
             saveState();
             showToast(`บันทึกการรับเงินคืนชุด ${batch.batchCode} เข้าวงเงิน ${batch.category} แล้ว`);
         }
 
-        function saveGsheetUrl() {
-            appState.gsheetUrl = document.getElementById('gsheet-url-input').value.trim();
+        async function saveGsheetUrl() {
+            const url = document.getElementById('gsheet-url-input').value.trim();
+            appState.gsheetUrl = url;
             closeModal('settingsModal');
-            showToast('บันทึกการตั้งค่า Google Sheet เรียบร้อยแล้ว');
-            if (appState.gsheetUrl) {
-                // ส่งข้อมูลปัจจุบันขึ้นไปบันทึกทันทีหากในชีตยังว่าง หรือดึงข้อมูลล่าสุดมา
-                syncToGoogleSheet(null).then(() => loadFromGoogleSheet());
+            if (!url) {
+                showToast('ล้างการเชื่อมต่อ Google Sheet เรียบร้อยแล้ว');
+                return;
             }
+            showToast('กำลังดึงข้อมูลล่าสุดจาก Google Sheet...');
+            await loadFromGoogleSheet();
         }
 
         function saveProjectName() {
@@ -1646,7 +1747,6 @@
                     showToast('ไม่พบข้อความล่าสุด กรุณาส่งข้อความหาบอทหรือในกลุ่มก่อนแล้วลองใหม่');
                     return;
                 }
-                // ดึงแชทล่าสุดที่มีข้อความ
                 const lastUpdate = [...results].reverse().find(u => u.message || u.channel_post || u.my_chat_member);
                 const chatObj = lastUpdate?.message?.chat || lastUpdate?.channel_post?.chat || lastUpdate?.my_chat_member?.chat;
                 if (chatObj && chatObj.id) {
@@ -1724,7 +1824,6 @@
             sendTelegramMessage(`<b>⏰ แจ้งเตือนกำหนดเคลียร์คืนเงินสำรองจ่าย</b>\n\n` + alerts.join('\n\n'), force);
         }
 
-        // Auto check daily Telegram summary & advance due alerts every 30 seconds
         setInterval(() => {
             const tg = appState.telegram;
             if (!tg || !tg.enabled) return;
@@ -1753,19 +1852,15 @@
         }
 
         function cloneProgram() {
-            // คัดลอกโครงสร้าง HTML ปัจจุบันทั้งหมด
             const cloneDoc = document.documentElement.cloneNode(true);
-            // ทำเครื่องหมายว่าเป็นไฟล์สำเนา พร้อมรหัสสุ่มที่ไม่ซ้ำกันเพื่อให้เคลียร์ข้อมูลเป็น 0 ทุกครั้งที่ดาวน์โหลดสำเนาใหม่
             cloneDoc.setAttribute('data-is-clone', 'true');
             cloneDoc.setAttribute('data-clean-state', 'true');
             cloneDoc.setAttribute('data-clone-id', 'clone_' + Date.now());
-            // ลบเมนู "ทำสำเนาโปรแกรม" ออกจากไฟล์ที่ถูกสำเนา (ทั้งในหน้าตั้งค่าและปุ่มอื่นๆ ถ้ามี)
             const cloneCard = cloneDoc.querySelector('#setting-clone-card');
             if (cloneCard) cloneCard.remove();
             const cloneBtn = cloneDoc.querySelector('#btn-clone-app');
             if (cloneBtn) cloneBtn.remove();
 
-            // สร้างไฟล์ HTML และดาวน์โหลดลงเครื่องอัตโนมัติ
             const htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
             const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
@@ -1780,10 +1875,8 @@
             showToast('ดาวน์โหลดสำเนาโปรแกรมเรียบร้อยแล้ว (ข้อมูลในสำเนาจะถูกเคลียร์เป็น 0 และไม่มีเมนูทำสำเนา)');
         }
 
-        // Initialize on load
         let deferredPrompt = null;
 
-        // สร้าง Web App Manifest แบบ Dynamic สำหรับติดตั้งเป็นแอป (PWA)
         (function setupPWA() {
             const manifest = {
                 name: "ระบบบันทึกรับ-จ่าย และจัดการวงเงิน",
@@ -1802,13 +1895,11 @@
                     type: "image/svg+xml"
                 }]
             };
-            // ใช้ Data URI เพื่อให้ GitHub Pages / Chrome / Edge อ่าน Manifest ได้เสถียรกว่า Blob URL
             const link = document.createElement('link');
             link.rel = 'manifest';
             link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
             document.head.appendChild(link);
 
-            // ลงทะเบียน Service Worker แบบ Minimal เพื่อให้เบราว์เซอร์ยอมรับเงื่อนไขการติดตั้ง PWA
             if ('serviceWorker' in navigator && location.protocol === 'https:') {
                 const swCode = `
                     self.addEventListener('install', (e) => self.skipWaiting());
@@ -1855,14 +1946,12 @@
         }
 
         window.onload = function() {
-            // ซ่อนและลบเมนูทำสำเนาหากเปิดจากไฟล์สำเนา
             if (document.documentElement.getAttribute('data-is-clone') === 'true') {
                 const cloneCard = document.getElementById('setting-clone-card');
                 if (cloneCard) cloneCard.remove();
                 const cloneBtn = document.getElementById('btn-clone-app');
                 if (cloneBtn) cloneBtn.remove();
             }
-            // หากเป็นไฟล์สำเนา ให้เคลียร์ข้อมูลทุกรายการเป็น 0 ทันทีในหน่วยความจำ
             if (document.documentElement.getAttribute('data-clean-state') === 'true') {
                 appState = {
                     projectName: "",
@@ -1891,7 +1980,6 @@
                     reimbursedBatches: []
                 };
             }
-            // รองรับการส่ง Google Sheet URL ผ่านลิงก์ เช่น ?sheet=https://script.google.com/.../exec
             const urlParams = new URLSearchParams(window.location.search);
             const sheetParam = urlParams.get('sheet');
             if (sheetParam) {
