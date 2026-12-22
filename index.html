@@ -894,10 +894,10 @@
         async function syncToGoogleSheet(newTransaction = null) {
             if (!appState.gsheetUrl) return;
             try {
+                // ใช้ text/plain;charset=utf-8 เพื่อหลีกเลี่ยงปัญหา CORS Preflight กับ Google Apps Script
                 await fetch(appState.gsheetUrl, {
                     method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
                         state: appState,
                         newTransaction: newTransaction
@@ -905,6 +905,7 @@
                 });
             } catch (err) {
                 console.error('Google Sheet Sync Error:', err);
+                showToast('⚠️ ส่งข้อมูลไป Google Sheet ไม่สำเร็จ กรุณาตรวจสอบ URL และสิทธิ์การ Deploy (Anyone)');
             }
         }
 
@@ -1560,146 +1561,12 @@
 
         function saveGsheetUrl() {
             appState.gsheetUrl = document.getElementById('gsheet-url-input').value.trim();
-            saveState();
+            localStorage.setItem('pettyCashApp_v2', JSON.stringify(appState));
             closeModal('settingsModal');
             showToast('บันทึกการตั้งค่า Google Sheet เรียบร้อยแล้ว');
-            if (appState.gsheetUrl) loadFromGoogleSheet();
-        }
-
-        const GAS_VERSION = 'v2.1';
-        const GAS_SCRIPT_TEMPLATE = `/**
- * Google Apps Script สำหรับเชื่อมต่อระบบบันทึกรับ-จ่าย (${GAS_VERSION})
- */
-const SHEET_STATE = 'AppState';
-const SHEET_RESPONSES = 'Form_Responses1';
-
-function doGet(e) {
-  try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheet = ss.getSheetByName(SHEET_STATE);
-    if (!sheet) {
-      return ContentService.createTextOutput(JSON.stringify({ ok: false, version: '${GAS_VERSION}', message: 'ยังไม่มีข้อมูลใน AppState' }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
-    const raw = sheet.getRange('A1').getValue();
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, version: '${GAS_VERSION}', state: raw ? JSON.parse(raw) : null }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
-
-function doPost(e) {
-  try {
-    const payload = JSON.parse(e.postData.contents);
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let stateSheet = ss.getSheetByName(SHEET_STATE);
-    if (!stateSheet) stateSheet = ss.insertSheet(SHEET_STATE);
-    stateSheet.getRange('A1').setValue(JSON.stringify(payload.state));
-    stateSheet.getRange('B1').setValue('อัปเดตล่าสุด: ' + new Date().toLocaleString('th-TH'));
-
-    if (payload.newTransaction) {
-      let txSheet = ss.getSheetByName(SHEET_RESPONSES);
-      if (!txSheet) {
-        txSheet = ss.insertSheet(SHEET_RESPONSES);
-        txSheet.appendRow(['วันที่-เวลา', 'รายการ', 'จำนวนเงินเบิก-เงินออก', 'จำนวนเงินคืน-เงินเข้า', 'รายการที่เบิก', 'ผู้เบิก']);
-      }
-      const tx = payload.newTransaction;
-      txSheet.appendRow([tx.date, tx.category, tx.out || '', tx.in || '', tx.desc, tx.person || '']);
-    }
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, version: '${GAS_VERSION}' }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
-
-function sendDailyTelegramReport() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const stateSheet = ss.getSheetByName(SHEET_STATE);
-  if (!stateSheet) return;
-  const raw = stateSheet.getRange('A1').getValue();
-  if (!raw) return;
-  const appState = JSON.parse(raw);
-  const tg = appState.telegram;
-  if (!tg || !tg.enabled || !tg.botToken || !tg.chatId) return;
-
-  const todayStr = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'dd/MM/yyyy');
-  const projTitle = appState.projectName ? ' - ' + appState.projectName : '';
-  const formatNum = (n) => Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-  let lines = ['<b>📊 สรุปวงเงินคงเหลือประจำวัน (' + todayStr + ')' + projTitle + '</b>'];
-  ['เงินสดย่อย', 'เงินสำรองจ่าย', 'เงินฉุกเฉิน'].forEach(cat => {
-    const fund = appState.funds[cat];
-    if (!fund || !fund.enabled) return;
-    const cash = Number(fund.initialIn || 0) - Number(fund.initialOut || 0);
-    const pending = (appState.pendingBills || []).filter(b => b.category === cat).reduce((s, b) => s + Number(b.amount || 0), 0);
-    const reimbursed = (appState.reimbursedBatches || []).filter(r => r.category === cat).reduce((s, r) => s + Number(r.amount || 0), 0);
-    const extras = (fund.extraItems || []).reduce((s, i) => s + Number(i.amount || 0), 0);
-    const total = cash + pending + reimbursed + extras;
-    const diff = total - Number(fund.limit || 0);
-    lines.push('• <b>' + cat + '</b>\\n  คงเหลือในบัญชี: ' + formatNum(cash) + ' บ.\\n  บิลรอเบิก: ' + formatNum(pending) + ' บ.\\n  รอรับคืน: ' + formatNum(reimbursed) + ' บ.\\n  รวม: ' + formatNum(total) + ' บ. (ส่วนต่าง: ' + formatNum(diff) + ' บ.)');
-  });
-
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  let alerts = [];
-  (appState.advanceSets || []).forEach(set => {
-    if (!set.name || !set.dueDate) return;
-    const due = new Date(set.dueDate); due.setHours(0, 0, 0, 0);
-    const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
-    if (diffDays <= 0 || diffDays === 1 || diffDays === 3 || diffDays === 5) {
-      alerts.push('• ชุดที่ ' + set.id + ': ' + set.name + ' (ยอด ' + formatNum(set.amount) + ' บ.)\\n  กำหนดคืน: ' + set.dueDate + ' (เหลือ ' + diffDays + ' วัน)');
-    }
-  });
-  if (alerts.length > 0) {
-    lines.push('\\n<b>⏰ แจ้งเตือนกำหนดเคลียร์คืนเงินสำรองจ่าย</b>\\n' + alerts.join('\\n'));
-  }
-
-  UrlFetchApp.fetch('https://api.telegram.org/bot' + tg.botToken + '/sendMessage', {
-    method: 'post',
-    contentType: 'application/json',
-    payload: JSON.stringify({ chat_id: tg.chatId, text: lines.join('\\n\\n'), parse_mode: 'HTML' }),
-    muteHttpExceptions: true
-  });
-}`;
-
-        function copyGasCode() {
-            const textarea = document.getElementById('gas-code-display');
-            if (!textarea) return;
-            textarea.select();
-            navigator.clipboard.writeText(textarea.value).then(() => {
-                showToast(`คัดลอกโค้ด Google Apps Script (${GAS_VERSION}) เรียบร้อยแล้ว`);
-            }).catch(() => {
-                document.execCommand('copy');
-                showToast(`คัดลอกโค้ด Google Apps Script (${GAS_VERSION}) เรียบร้อยแล้ว`);
-            });
-        }
-
-        function saveFundSettings() {
-            ['เงินสดย่อย', 'เงินสำรองจ่าย', 'เงินฉุกเฉิน'].forEach(cat => {
-                appState.funds[cat].enabled = document.getElementById(`fund-enable-${cat}`).checked;
-                appState.funds[cat].limit = parseFloat(document.getElementById(`fund-limit-${cat}`).value) || 0;
-                const noteEl = document.getElementById(`fund-note-${cat}`);
-                if (noteEl) {
-                    appState.funds[cat].note = noteEl.value.trim();
-                }
-            });
-            saveState();
-            showToast('บันทึกการตั้งค่าวงเงินเรียบร้อยแล้ว');
-        }
-
-        function addPerson() {
-            const input = document.getElementById('new-person-name');
-            const name = input.value.trim();
-            if (!name) return;
-            if (!Array.isArray(appState.people)) appState.people = [];
-            if (!appState.people.includes(name)) {
-                appState.people.push(name);
-                input.value = '';
-                saveState();
-                showToast(`เพิ่มชื่อผู้เบิก "${name}" เรียบร้อยแล้ว`);
+            if (appState.gsheetUrl) {
+                // ส่งข้อมูลปัจจุบันขึ้นไปบันทึกทันทีหากในชีตยังว่าง หรือดึงข้อมูลล่าสุดมา
+                syncToGoogleSheet(null).then(() => loadFromGoogleSheet());
             }
         }
 
