@@ -15,7 +15,6 @@
             font-family: 'Sarabun', 'Inter', sans-serif;
             background-color: #f3f4f6;
         }
-        /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -279,10 +278,20 @@
                         <i class="fa-solid fa-bell text-cyan-600"></i>
                         <span>แจ้งเตือนกำหนดเคลียร์คืนเงินสำรองจ่าย (เตือนล่วงหน้า 5 / 3 / 1 วัน)</span>
                     </h2>
-                    <button onclick="sendAdvanceDueTelegram()" class="text-xs bg-sky-600 hover:bg-sky-700 text-white font-semibold px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5">
-                        <i class="fa-brands fa-telegram"></i>
-                        <span>ส่งแจ้งเตือนเข้า Telegram</span>
-                    </button>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="addAdvanceSet()" class="text-xs bg-cyan-600 hover:bg-cyan-700 text-white font-semibold px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>เพิ่มชุด</span>
+                        </button>
+                        <button onclick="syncAdvanceLimitFromSets()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5" title="นำยอดรวมของทุกชุดไปตั้งเป็นวงเงินสำรองจ่าย">
+                            <i class="fa-solid fa-arrows-rotate"></i>
+                            <span>ใช้ยอดรวมเป็นวงเงิน</span>
+                        </button>
+                        <button onclick="sendAdvanceDueTelegram()" class="text-xs bg-sky-600 hover:bg-sky-700 text-white font-semibold px-3 py-1.5 rounded-lg transition flex items-center space-x-1.5">
+                            <i class="fa-brands fa-telegram"></i>
+                            <span>ส่งแจ้งเตือนเข้า Telegram</span>
+                        </button>
+                    </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm text-center border-collapse">
@@ -293,9 +302,11 @@
                                 <th class="px-4 py-2.5 border border-cyan-600">กำหนดวันเคลียร์คืนเงิน</th>
                                 <th class="px-4 py-2.5 border border-cyan-600">เหลือเวลาคืนกี่วัน / สถานะแจ้งเตือน</th>
                                 <th class="px-4 py-2.5 border border-cyan-600 text-right">จำนวนเงินที่เบิก</th>
+                                <th class="px-3 py-2.5 border border-cyan-600 text-center">จัดการ</th>
                             </tr>
                         </thead>
                         <tbody id="advance-tracker-body" class="divide-y divide-slate-200"></tbody>
+                        <tfoot id="advance-tracker-foot" class="bg-cyan-50 font-bold text-cyan-900 border-t-2 border-cyan-300"></tfoot>
                     </table>
                 </div>
             </div>
@@ -319,6 +330,12 @@
                             <div>
                                 <label class="block text-sm font-semibold text-slate-700 mb-2">รายการ (ประเภทวงเงิน) <span class="text-rose-500">*</span></label>
                                 <div id="record-category-radios" class="space-y-2"></div>
+                            </div>
+
+                            <!-- Dropdown เลือกชุดเงินสำรองจ่าย (แสดงเฉพาะเมื่อเลือกหมวดเงินสำรองจ่าย) -->
+                            <div id="advance-set-select-wrapper" class="hidden p-3 bg-cyan-50 border border-cyan-200 rounded-lg">
+                                <label class="block text-xs font-bold text-cyan-900 mb-1">ผูกกับชุดเงินสำรองจ่าย (เพื่อไม่ให้สับสนยอด)</label>
+                                <select id="input-advance-set" class="w-full px-3 py-2 border border-cyan-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500"></select>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -904,6 +921,8 @@
 
         let appState = JSON.parse(JSON.stringify(INITIAL_STATE));
         let activeReimburseCategory = 'เงินสดย่อย';
+        let lastSummarySentKey = '';
+        let lastAdvanceAlertSentKey = '';
 
         const GAS_SCRIPT_TEMPLATE = `const SHEET_STATE = 'AppState';
 const SHEET_RESPONSES = 'Form_Responses1';
@@ -1266,11 +1285,14 @@ function sendDailyTelegramReport() {
             if (reconcileBody) reconcileBody.innerHTML = reconcileHtml;
 
             const trackerBody = document.getElementById('advance-tracker-body');
+            const trackerFoot = document.getElementById('advance-tracker-foot');
             if (trackerBody) {
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
                 const autoAlerts = [];
+                let totalAdvanceAmount = 0;
                 trackerBody.innerHTML = (appState.advanceSets || []).map((set, idx) => {
+                    totalAdvanceAmount += Number(set.amount || 0);
                     const due = set.dueDate ? new Date(set.dueDate) : null;
                     let diffDays = '-';
                     let badgeClass = 'bg-slate-100 text-slate-600';
@@ -1313,9 +1335,29 @@ function sendDailyTelegramReport() {
                             <td class="px-4 py-2 text-right border border-slate-200">
                                 <input type="number" step="0.01" value="${set.amount || 0}" onchange="updateAdvanceSet(${idx}, 'amount', parseFloat(this.value) || 0)" class="w-28 text-right px-2 py-1 border border-slate-200 rounded text-sm font-semibold">
                             </td>
+                            <td class="px-3 py-2 border border-slate-200 whitespace-nowrap">
+                                <div class="inline-flex items-center space-x-1.5">
+                                    <button onclick="clearAdvanceSet(${idx})" class="text-[11px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1 rounded transition" title="เคลียร์เงินแล้วและลบวงเงินชุดนี้">
+                                        เคลียร์แล้ว
+                                    </button>
+                                    <button onclick="deleteAdvanceSet(${idx})" class="text-slate-400 hover:text-rose-600 transition px-1" title="ลบชุดนี้">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </td>
                         </tr>
                     `;
                 }).join('');
+
+                if (trackerFoot) {
+                    trackerFoot.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="px-4 py-2.5 text-right border border-cyan-200">รวมเงินสำรองจ่ายทุกชุด (${(appState.advanceSets || []).length} ชุด)</td>
+                            <td class="px-4 py-2.5 text-right border border-cyan-200 text-cyan-800">${formatMoney(totalAdvanceAmount)}</td>
+                            <td class="border border-cyan-200"></td>
+                        </tr>
+                    `;
+                }
 
                 const dueBanner = document.getElementById('auto-due-banner');
                 const dueBannerList = document.getElementById('auto-due-banner-list');
@@ -1336,13 +1378,54 @@ function sendDailyTelegramReport() {
             saveState();
         }
 
+        function syncAdvanceLimitFromSets() {
+            const total = (appState.advanceSets || []).reduce((s, set) => s + Number(set.amount || 0), 0);
+            if (!appState.funds['เงินสำรองจ่าย']) return;
+            appState.funds['เงินสำรองจ่าย'].limit = total;
+            saveState();
+            showToast(`อัปเดตวงเงินสำรองจ่ายเป็น ${formatMoney(total)} บาท ตามยอดรวมทุกชุดแล้ว`);
+        }
+
+        function clearAdvanceSet(idx) {
+            if (!Array.isArray(appState.advanceSets) || !appState.advanceSets[idx]) return;
+            const set = appState.advanceSets[idx];
+            if (!confirm(`ยืนยันว่าเคลียร์เงิน "ชุดที่ ${set.id}${set.name ? ' - ' + set.name : ''}" ยอด ${formatMoney(set.amount)} บาท แล้วหรือไม่? (ระบบจะลบชุดนี้และหักออกจากวงเงินสำรองจ่าย)`)) return;
+
+            if (appState.funds['เงินสำรองจ่าย']) {
+                appState.funds['เงินสำรองจ่าย'].limit = Math.max(0, Number(appState.funds['เงินสำรองจ่าย'].limit || 0) - Number(set.amount || 0));
+            }
+            appState.advanceSets.splice(idx, 1);
+            saveState();
+            showToast(`เคลียร์เงินชุดที่ ${set.id} และลบวงเงินออกเรียบร้อยแล้ว`);
+        }
+
+        function addAdvanceSet() {
+            if (!Array.isArray(appState.advanceSets)) appState.advanceSets = [];
+            const nextId = appState.advanceSets.length > 0
+                ? Math.max(...appState.advanceSets.map(s => Number(s.id) || 0)) + 1
+                : 1;
+            appState.advanceSets.push({ id: nextId, name: "", dueDate: "", amount: 0 });
+            saveState();
+            showToast(`เพิ่มชุดเงินสำรองจ่าย ชุดที่ ${nextId} เรียบร้อยแล้ว`);
+        }
+
+        function deleteAdvanceSet(idx) {
+            if (!Array.isArray(appState.advanceSets) || !appState.advanceSets[idx]) return;
+            const set = appState.advanceSets[idx];
+            if (!confirm(`ต้องการลบชุดที่ ${set.id}${set.name ? ' (' + set.name + ')' : ''} หรือไม่?`)) return;
+            appState.advanceSets.splice(idx, 1);
+            saveState();
+            showToast(`ลบชุดเงินสำรองจ่าย ชุดที่ ${set.id} เรียบร้อยแล้ว`);
+        }
+
         function renderTransactions() {
             const tbody = document.getElementById('tx-table-body');
             if (!tbody) return;
-            const filter = document.getElementById('filter-tx-category')?.value || 'ALL';
-            const list = (appState.transactions || []).filter(tx => filter === 'ALL' || tx.category === filter);
+            const filterEl = document.getElementById('filter-tx-category');
+            const filterCat = filterEl ? filterEl.value : 'ALL';
+            const list = (appState.transactions || []).filter(tx => filterCat === 'ALL' || tx.category === filterCat);
             if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">ยังไม่มีรายการบันทึก</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">ไม่มีรายการบันทึก</td></tr>`;
                 return;
             }
             tbody.innerHTML = [...list].reverse().map(tx => `
@@ -1405,12 +1488,10 @@ function sendDailyTelegramReport() {
                 return;
             }
 
-            // คืนยอดเดิมออกจากวงเงินเก่า
             if (appState.funds[oldTx.category]) {
                 appState.funds[oldTx.category].initialOut -= Number(oldTx.out || 0);
                 appState.funds[oldTx.category].initialIn -= Number(oldTx.in || 0);
             }
-            // เพิ่มยอดใหม่เข้าวงเงินใหม่
             if (appState.funds[newCategory]) {
                 appState.funds[newCategory].initialOut += newOut;
                 appState.funds[newCategory].initialIn += newIn;
@@ -1438,7 +1519,6 @@ function sendDailyTelegramReport() {
                 return;
             }
 
-            // ปรับยอดคืนออกจากวงเงิน
             if (appState.funds[tx.category]) {
                 appState.funds[tx.category].initialOut -= Number(tx.out || 0);
                 appState.funds[tx.category].initialIn -= Number(tx.in || 0);
@@ -1713,18 +1793,37 @@ function sendDailyTelegramReport() {
                 } else {
                     radioContainer.innerHTML = enabledCats.map((cat, idx) => `
                         <label class="flex items-center space-x-2 p-2.5 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50">
-                            <input type="radio" name="category" value="${cat}" ${idx === 0 ? 'checked' : ''} class="text-emerald-600 focus:ring-emerald-500">
+                            <input type="radio" name="category" value="${cat}" ${idx === 0 ? 'checked' : ''} onchange="toggleAdvanceSetSelect()" class="text-emerald-600 focus:ring-emerald-500">
                             <span class="text-sm font-medium text-slate-700">${cat}</span>
                         </label>
                     `).join('');
                 }
             }
 
+            const setSelect = document.getElementById('input-advance-set');
+            if (setSelect) {
+                const sets = appState.advanceSets || [];
+                setSelect.innerHTML = `<option value="">-- ไม่ระบุชุด --</option>` +
+                    sets.map(s => `<option value="${s.id}">ชุดที่ ${s.id}: ${s.name || 'ยังไม่ระบุชื่อ'} (${formatMoney(s.amount)} บ.)</option>`).join('');
+            }
+            toggleAdvanceSetSelect();
+
             const personSelect = document.getElementById('input-person');
             if (personSelect) {
                 const people = appState.people || [];
                 personSelect.innerHTML = `<option value="">-- เลือกผู้เบิก --</option>` +
                     people.map(p => `<option value="${p}">${p}</option>`).join('');
+            }
+        }
+
+        function toggleAdvanceSetSelect() {
+            const wrapper = document.getElementById('advance-set-select-wrapper');
+            if (!wrapper) return;
+            const catEl = document.querySelector('input[name="category"]:checked');
+            if (catEl && catEl.value === 'เงินสำรองจ่าย') {
+                wrapper.classList.remove('hidden');
+            } else {
+                wrapper.classList.add('hidden');
             }
         }
 
@@ -1963,20 +2062,24 @@ function sendDailyTelegramReport() {
             sendTelegramMessage(`<b>⏰ แจ้งเตือนกำหนดเคลียร์คืนเงินสำรองจ่าย</b>\n\n` + alerts.join('\n\n'), force);
         }
 
+        // ตรวจสอบส่งแจ้งเตือนรายวัน (ล็อกไม่ให้ส่งซ้ำในวัน/นาทีเดียวกัน)
         setInterval(() => {
             const tg = appState.telegram;
             if (!tg || !tg.enabled) return;
             const now = new Date();
             const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
             const dateKey = now.toISOString().split('T')[0];
+            const sentKey = `${dateKey}_${hhmm}`;
 
-            if (tg.dailySummaryEnabled && hhmm === tg.dailySummaryTime && tg.lastSummaryDate !== dateKey) {
+            if (tg.dailySummaryEnabled && hhmm === tg.dailySummaryTime && tg.lastSummaryDate !== dateKey && lastSummarySentKey !== sentKey) {
+                lastSummarySentKey = sentKey;
                 tg.lastSummaryDate = dateKey;
                 saveState();
                 sendDailySummaryTelegram(false);
             }
 
-            if (hhmm === (tg.dailySummaryTime || '18:00') && tg.lastAdvanceAlertDate !== dateKey) {
+            if (hhmm === (tg.dailySummaryTime || '18:00') && tg.lastAdvanceAlertDate !== dateKey && lastAdvanceAlertSentKey !== sentKey) {
+                lastAdvanceAlertSentKey = sentKey;
                 tg.lastAdvanceAlertDate = dateKey;
                 saveState();
                 sendAdvanceDueTelegram(false);
@@ -2136,12 +2239,27 @@ function sendDailyTelegramReport() {
                     const category = catEl.value;
                     const outAmt = parseFloat(document.getElementById('input-out').value) || 0;
                     const inAmt = parseFloat(document.getElementById('input-in').value) || 0;
-                    const desc = document.getElementById('input-desc').value.trim();
+                    let desc = document.getElementById('input-desc').value.trim();
                     const person = document.getElementById('input-person').value;
 
                     if (outAmt === 0 && inAmt === 0) {
                         showToast('กรุณาระบุจำนวนเงินเบิก-ออก หรือ คืน-เข้า');
                         return;
+                    }
+
+                    if (category === 'เงินสำรองจ่าย') {
+                        const setSelect = document.getElementById('input-advance-set');
+                        const selectedSetId = setSelect ? setSelect.value : '';
+                        if (selectedSetId) {
+                            const targetSet = (appState.advanceSets || []).find(s => String(s.id) === String(selectedSetId));
+                            if (targetSet) {
+                                if (outAmt > 0) targetSet.amount = Number(targetSet.amount || 0) + outAmt;
+                                if (inAmt > 0) targetSet.amount = Math.max(0, Number(targetSet.amount || 0) - inAmt);
+                                if (!desc.startsWith(`[ชุด ${targetSet.id}]`)) {
+                                    desc = `[ชุด ${targetSet.id}] ${desc}`;
+                                }
+                            }
+                        }
                     }
 
                     const now = new Date();
